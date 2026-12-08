@@ -1,7 +1,7 @@
 // Minimal service worker: caches the app shell for offline/fast loads,
 // but always goes to network first for data (Supabase calls aren't intercepted
 // since they're cross-origin and not covered by this cache).
-const CACHE_NAME = 'watch-diary-v2';
+const CACHE_NAME = 'watch-diary-v3';
 const APP_SHELL = [
   'index.html',
   'add.html',
@@ -10,6 +10,9 @@ const APP_SHELL = [
   'exif.js',
   'manifest.json',
   'icon.svg',
+  'icon-180.png',
+  'icon-192.png',
+  'icon-512.png',
 ];
 
 self.addEventListener('install', (event) => {
