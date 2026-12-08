@@ -1,0 +1,280 @@
+{
+  "watch": "Tudor Pelagos Ultra",
+  "movement": "MT5602-U (COSC + Master Chronometer, spec -2/+4 sec/day)",
+  "entries": [
+    {
+      "logged_at": "2026-10-06T10:02:31+02:00",
+      "date": "2026-10-06",
+      "period": "morning",
+      "watch_time": "10:02:37",
+      "ref_time": "10:02:27",
+      "offset_seconds": 10,
+      "notes": "Baseline: watch deliberately set +10s fast vs atomic clock (expecting daily loss). Rests face up overnight."
+    },
+    {
+      "logged_at": "2026-10-06T16:13:49+02:00",
+      "date": "2026-10-06",
+      "period": "evening",
+      "watch_time": "16:13:41",
+      "ref_time": "16:13:43",
+      "offset_seconds": -2,
+      "notes": "Leaving watch to rest face up until tomorrow morning. Activity: fairly active today \u2014 walks and carrying lumber."
+    },
+    {
+      "logged_at": "2026-10-07T07:59:12+02:00",
+      "date": "2026-10-07",
+      "period": "morning",
+      "watch_time": "07:59:03",
+      "ref_time": "07:59:00",
+      "offset_seconds": 3,
+      "notes": "Rested face up overnight (long rest). Net -7s since yesterday morning, now +3s vs the +10s baseline set."
+    },
+    {
+      "logged_at": "2026-10-07T15:43:03+02:00",
+      "date": "2026-10-07",
+      "period": "evening",
+      "watch_time": "15:43:02",
+      "ref_time": "15:43:00",
+      "offset_seconds": 2,
+      "notes": "Face-down resting experiment (started this morning): watch is +2s vs atomic clock, down 1s vs this morning's +3s reading \u2014 face-down rest + wear today shows minimal drift."
+    },
+    {
+      "logged_at": "2026-11-25T15:49:03+01:00",
+      "date": "2026-11-25",
+      "period": "morning",
+      "watch_time": "15:49:00",
+      "ref_time": "15:49:00",
+      "offset_seconds": 0,
+      "notes": "Reset to atomic time after Tudor guarantee service (amplitude restored)."
+    },
+    {
+      "logged_at": "2026-11-25T21:55:09+01:00",
+      "date": "2026-11-25",
+      "period": "evening",
+      "watch_time": "22:55:00",
+      "ref_time": "22:55:00",
+      "offset_seconds": 0,
+      "notes": "Been wearing it all day"
+    },
+    {
+      "logged_at": "2026-11-26T10:00:07+01:00",
+      "date": "2026-11-26",
+      "period": "morning",
+      "watch_time": "10:00:00",
+      "ref_time": "10:00:00",
+      "offset_seconds": 0,
+      "notes": "Rested facedown over night"
+    },
+    {
+      "logged_at": "2026-11-26T14:57:29+01:00",
+      "date": "2026-11-26",
+      "period": "evening",
+      "watch_time": "14:57:00",
+      "ref_time": "14:57:00",
+      "offset_seconds": 0,
+      "notes": "Did some work and tinkered with the car, still +-0"
+    },
+    {
+      "logged_at": "2026-11-26T22:13:00+01:00",
+      "date": "2026-11-26",
+      "period": "evening",
+      "watch_time": "22:12:00",
+      "ref_time": "22:12:00",
+      "offset_seconds": 0,
+      "notes": "Wore it all day long, feels good, still +-0"
+    },
+    {
+      "logged_at": "2026-11-27T09:52:52+01:00",
+      "date": "2026-11-27",
+      "period": "morning",
+      "watch_time": "09:52:00",
+      "ref_time": "09:52:00",
+      "offset_seconds": 0,
+      "notes": "Rested face down all night, still +-0"
+    },
+    {
+      "logged_at": "2026-11-27T14:25:56+01:00",
+      "date": "2026-11-27",
+      "period": "evening",
+      "watch_time": "14:25:00",
+      "ref_time": "14:25:00",
+      "offset_seconds": 0,
+      "notes": "Normal desk diving, still +-0"
+    },
+    {
+      "logged_at": "2026-11-28T08:44:48+01:00",
+      "date": "2026-11-28",
+      "period": "morning",
+      "watch_time": "08:44:33",
+      "ref_time": "08:44:34",
+      "offset_seconds": -1,
+      "notes": "Rested face down"
+    },
+    {
+      "logged_at": "2026-11-29T08:41:25+01:00",
+      "date": "2026-11-29",
+      "period": "morning",
+      "watch_time": "08:41:19",
+      "ref_time": "08:41:19",
+      "offset_seconds": 0,
+      "notes": "Rested face up overnight, back to +-0"
+    },
+    {
+      "logged_at": "2026-11-29T11:46:50+01:00",
+      "date": "2026-11-29",
+      "period": "evening",
+      "watch_time": "11:46:00",
+      "ref_time": "11:46:00",
+      "offset_seconds": 0,
+      "notes": "Still +-0, holding steady"
+    },
+    {
+      "logged_at": "2026-11-29T19:52:12+01:00",
+      "date": "2026-11-29",
+      "period": "evening",
+      "watch_time": "19:52:11.75",
+      "ref_time": "19:52:12",
+      "offset_seconds": -0.25,
+      "notes": "Logged directly as -0.25s offset (amended)"
+    },
+    {
+      "logged_at": "2026-11-30T09:34:04+01:00",
+      "date": "2026-11-30",
+      "period": "morning",
+      "watch_time": "09:34:01",
+      "ref_time": "09:34:00",
+      "offset_seconds": 1,
+      "notes": "Rested face up from midnight; +1s over ~9.5h. Combined with recent -0.5 to -1s/day drift, face-up resting appears to land close to +-0"
+    },
+    {
+      "logged_at": "2026-11-30T17:30:22+01:00",
+      "date": "2026-11-30",
+      "period": "evening",
+      "watch_time": "17:30:14",
+      "ref_time": "17:29:13.3",
+      "offset_seconds": 0.7,
+      "notes": "Runs +0.7s fast (amended)"
+    },
+    {
+      "logged_at": "2026-11-30T22:56:18+01:00",
+      "date": "2026-11-30",
+      "period": "evening",
+      "watch_time": "22:56:18.7",
+      "ref_time": "22:56:18",
+      "offset_seconds": 0.7,
+      "notes": "Logged directly as +0.7s offset (amended, runs fast, same as last check)"
+    },
+    {
+      "logged_at": "2026-12-01T07:12:38+01:00",
+      "date": "2026-12-01",
+      "period": "morning",
+      "watch_time": "07:12:39.5",
+      "ref_time": "07:12:38",
+      "offset_seconds": 1.5,
+      "notes": "Logged directly as +1.5s offset"
+    },
+    {
+      "logged_at": "2026-12-01T21:24:07+01:00",
+      "date": "2026-12-01",
+      "period": "evening",
+      "watch_time": "21:24:09",
+      "ref_time": "21:24:07",
+      "offset_seconds": 2,
+      "notes": "Logged directly as ~+2s offset (amended from +1.5, hard to tell precisely); leaving face down overnight to test accuracy by morning"
+    },
+    {
+      "logged_at": "2026-12-02T14:05:35+01:00",
+      "date": "2026-12-02",
+      "period": "afternoon",
+      "watch_time": "14:05:37.5",
+      "ref_time": "14:05:35",
+      "offset_seconds": 2.5,
+      "notes": "Logged directly as +2.5s offset"
+    },
+    {
+      "logged_at": "2026-12-03T08:37:47+01:00",
+      "date": "2026-12-03",
+      "period": "morning",
+      "watch_time": "08:37:49.75",
+      "ref_time": "08:37:47",
+      "offset_seconds": 2.75,
+      "notes": "Logged directly as +2.75s offset; watch rested dial-down overnight"
+    },
+    {
+      "logged_at": "2026-12-03T23:04:01+01:00",
+      "date": "2026-12-03",
+      "period": "evening",
+      "watch_time": "23:04:04",
+      "ref_time": "23:04:01",
+      "offset_seconds": 2.5,
+      "notes": "Logged directly as +2.5s offset"
+    },
+    {
+      "logged_at": "2026-12-04T08:55:28+01:00",
+      "date": "2026-12-04",
+      "period": "morning",
+      "watch_time": "08:55:30.6",
+      "ref_time": "08:55:28",
+      "offset_seconds": 2.6,
+      "notes": "Logged directly as +2.6s offset; watch rested face-up overnight"
+    },
+    {
+      "logged_at": "2026-12-04T21:11:38+01:00",
+      "date": "2026-12-04",
+      "period": "evening",
+      "watch_time": "21:11:40.5",
+      "ref_time": "21:11:38",
+      "offset_seconds": 2.5,
+      "notes": "Logged directly as +2.5s offset"
+    },
+    {
+      "logged_at": "2026-12-05T13:16:54+01:00",
+      "date": "2026-12-05",
+      "period": "afternoon",
+      "watch_time": "13:16:57.5",
+      "ref_time": "13:16:54",
+      "offset_seconds": 3.5,
+      "notes": "Logged directly as +3.5s offset"
+    },
+    {
+      "logged_at": "2026-12-06T12:20:55+01:00",
+      "date": "2026-12-06",
+      "period": "morning",
+      "watch_time": "12:20:58",
+      "ref_time": "12:20:55",
+      "offset_seconds": 3.0,
+      "notes": "Logged directly as approx. +3s offset"
+    },
+    {
+      "logged_at": "2026-12-07T08:23:56+01:00",
+      "date": "2026-12-07",
+      "period": "morning",
+      "watch_time": "08:24:00.5",
+      "ref_time": "08:23:56",
+      "offset_seconds": 4.0,
+      "notes": "Logged directly as approx. +4s offset (arguably closer to 4s fast)"
+    },
+    {
+      "logged_at": "2026-12-07T20:51:15+01:00",
+      "date": "2026-12-07",
+      "period": "evening",
+      "watch_time": "20:51:15+3.75s(approx)",
+      "ref_time": "20:51:15",
+      "offset_seconds": 3.75,
+      "notes": "Logged as +3.5 to +4s offset (midpoint 3.75s)"
+    },
+    {
+      "logged_at": "2026-12-08T09:26:26+01:00",
+      "date": "2026-12-08",
+      "period": "morning",
+      "watch_time": "09:26:26+3.0s(approx)",
+      "ref_time": "09:26:26",
+      "offset_seconds": 3.0,
+      "notes": "Logged as +3s offset. Slept with the watch on overnight."
+    }
+  ],
+  "background": "Watch is ~1 year old. Historical baseline rate (prior to this diary): approx. -1 sec/day, well within spec.",
+  "experiment": "2026-10-07: Testing face-down resting position (previously face-up) to isolate positional drift effect.",
+  "service": "2026-11-25: Returned from Tudor after a guarantee service. Amplitude is back up \u2014 expect accuracy to reset vs. the pre-service readings above.",
+  "service_date": "2026-11-25"
+}

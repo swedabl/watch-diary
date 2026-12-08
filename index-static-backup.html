@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Tudor Pelagos Ultra — Accuracy Diary</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 2rem; color: #1f2328; background: #fff; }
+  h1 { font-size: 1.4rem; margin-bottom: 0.25rem; }
+  .sub { color: #57606a; margin-bottom: 1.5rem; }
+  .cards { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .card { border: 1px solid #d0d7de; border-radius: 8px; padding: 0.75rem 1rem; min-width: 140px; }
+  .card .label { font-size: 0.75rem; color: #57606a; text-transform: uppercase; letter-spacing: 0.03em; }
+  .card .value { font-size: 1.3rem; font-weight: 600; margin-top: 0.25rem; }
+  .ok { color: #1a7f37; }
+  .warn { color: #cf222e; }
+  .svc-marker { color: #57606a; font-style: italic; font-size: 0.85rem; }
+  .bg-note { background: #ddf4ff; border: 1px solid #54aeff; border-radius: 6px; padding: 0.6rem 0.9rem; margin-bottom: 0.6rem; font-size: 0.9rem; }
+  .exp-note { background: #fbefff; border: 1px solid #c297ff; border-radius: 6px; padding: 0.6rem 0.9rem; margin-bottom: 0.6rem; font-size: 0.9rem; }
+  .svc-note { background: #dafbe1; border: 1px solid #4ac26b; border-radius: 6px; padding: 0.6rem 0.9rem; margin-bottom: 1rem; font-size: 0.9rem; }
+  table { border-collapse: collapse; width: 100%; margin-top: 1rem; font-size: 0.9rem; }
+  th, td { text-align: left; padding: 0.4rem 0.6rem; border-bottom: 1px solid #d0d7de; }
+  th { color: #57606a; font-weight: 600; }
+  footer { margin-top: 2rem; color: #8c959f; font-size: 0.8rem; }
+</style>
+</head>
+<body>
+  <h1>Tudor Pelagos Ultra — Accuracy Diary</h1>
+  <div class="sub">MT5602-U (COSC + Master Chronometer, spec -2/+4 sec/day)</div>
+  <div class="bg-note">Watch is ~1 year old. Historical baseline rate (prior to this diary): approx. -1 sec/day, well within spec.</div><div class="exp-note">2026-10-07: Testing face-down resting position (previously face-up) to isolate positional drift effect.</div><div class="svc-note">2026-11-25: Returned from Tudor after a guarantee service. Amplitude is back up — expect accuracy to reset vs. the pre-service readings above.</div>
+  
+    <div class="cards">
+      <div class="card"><div class="label">Check-ins</div><div class="value">30</div></div>
+      <div class="card"><div class="label">Current offset</div><div class="value">+3s</div></div>
+      <div class="card"><div class="label">Avg rate (pre-service)</div><div class="value warn">-6.47 s/day</div></div><div class="card"><div class="label">Avg rate (post-service)</div><div class="value ok">+0.24 s/day</div></div>
+      <div class="card"><div class="label">Spec range</div><div class="value">-2/+4 s/day</div></div>
+    </div>
+    
+  <h2>Drift over time</h2>
+  
+    <svg viewBox="0 0 640 220" width="100%" height="220" role="img" aria-label="Drift chart">
+      <rect x="36" y="110.0" width="568" height="55.5"
+            fill="#2da44e" fill-opacity="0.12" />
+      <line x1="36" y1="147.0" x2="604" y2="147.0" stroke="#8c959f" stroke-dasharray="4,3" />
+      <polyline points="36.0,54.5 55.6,165.5 75.2,119.2 94.8,128.5 114.3,147.0 133.9,147.0 153.5,147.0 173.1,147.0 192.7,147.0 212.3,147.0 231.9,147.0 251.4,156.2 271.0,147.0 290.6,147.0 310.2,149.3 329.8,137.8 349.4,140.5 369.0,140.5 388.6,133.1 408.1,128.5 427.7,123.9 447.3,121.6 466.9,123.9 486.5,123.0 506.1,123.9 525.7,114.6 545.2,119.2 564.8,110.0 584.4,112.3 604.0,119.2" fill="none" stroke="#0969da" stroke-width="2" />
+      <circle cx="36.0" cy="54.5" r="4" fill="#0969da" /><circle cx="55.6" cy="165.5" r="4" fill="#0969da" /><circle cx="75.2" cy="119.2" r="4" fill="#0969da" /><circle cx="94.8" cy="128.5" r="4" fill="#0969da" /><circle cx="114.3" cy="147.0" r="4" fill="#0969da" /><circle cx="133.9" cy="147.0" r="4" fill="#0969da" /><circle cx="153.5" cy="147.0" r="4" fill="#0969da" /><circle cx="173.1" cy="147.0" r="4" fill="#0969da" /><circle cx="192.7" cy="147.0" r="4" fill="#0969da" /><circle cx="212.3" cy="147.0" r="4" fill="#0969da" /><circle cx="231.9" cy="147.0" r="4" fill="#0969da" /><circle cx="251.4" cy="156.2" r="4" fill="#0969da" /><circle cx="271.0" cy="147.0" r="4" fill="#0969da" /><circle cx="290.6" cy="147.0" r="4" fill="#0969da" /><circle cx="310.2" cy="149.3" r="4" fill="#0969da" /><circle cx="329.8" cy="137.8" r="4" fill="#0969da" /><circle cx="349.4" cy="140.5" r="4" fill="#0969da" /><circle cx="369.0" cy="140.5" r="4" fill="#0969da" /><circle cx="388.6" cy="133.1" r="4" fill="#0969da" /><circle cx="408.1" cy="128.5" r="4" fill="#0969da" /><circle cx="427.7" cy="123.9" r="4" fill="#0969da" /><circle cx="447.3" cy="121.6" r="4" fill="#0969da" /><circle cx="466.9" cy="123.9" r="4" fill="#0969da" /><circle cx="486.5" cy="123.0" r="4" fill="#0969da" /><circle cx="506.1" cy="123.9" r="4" fill="#0969da" /><circle cx="525.7" cy="114.6" r="4" fill="#0969da" /><circle cx="545.2" cy="119.2" r="4" fill="#0969da" /><circle cx="564.8" cy="110.0" r="4" fill="#0969da" /><circle cx="584.4" cy="112.3" r="4" fill="#0969da" /><circle cx="604.0" cy="119.2" r="4" fill="#0969da" />
+    </svg>
+    
+  <h2>Log</h2>
+  <table>
+    <thead>
+      <tr><th>Date</th><th>Period</th><th>Watch time</th><th>Reference</th><th>Offset</th><th>Rate since last</th><th>Notes</th></tr>
+    </thead>
+    <tbody>
+      
+        <tr>
+          <td>2026-10-06</td>
+          <td>morning</td>
+          <td>10:02:37</td>
+          <td>10:02:27</td>
+          <td>+10s</td>
+          <td></td>
+          <td>Baseline: watch deliberately set +10s fast vs atomic clock (expecting daily loss). Rests face up overnight.</td>
+        </tr>
+        
+
+        <tr>
+          <td>2026-10-06</td>
+          <td>evening</td>
+          <td>16:13:41</td>
+          <td>16:13:43</td>
+          <td>-2s</td>
+          <td><span class="warn">-46.54 s/day</span></td>
+          <td>Leaving watch to rest face up until tomorrow morning. Activity: fairly active today — walks and carrying lumber.</td>
+        </tr>
+        
+
+        <tr>
+          <td>2026-10-07</td>
+          <td>morning</td>
+          <td>07:59:03</td>
+          <td>07:59:00</td>
+          <td>+3s</td>
+          <td><span class="warn">+7.62 s/day</span></td>
+          <td>Rested face up overnight (long rest). Net -7s since yesterday morning, now +3s vs the +10s baseline set.</td>
+        </tr>
+        
+
+        <tr>
+          <td>2026-10-07</td>
+          <td>evening</td>
+          <td>15:43:02</td>
+          <td>15:43:00</td>
+          <td>+2s</td>
+          <td><span class="warn">-3.10 s/day</span></td>
+          <td>Face-down resting experiment (started this morning): watch is +2s vs atomic clock, down 1s vs this morning's +3s reading — face-down rest + wear today shows minimal drift.</td>
+        </tr>
+        
+
+        <tr>
+          <td>2026-11-25</td>
+          <td>morning</td>
+          <td>15:49:00</td>
+          <td>15:49:00</td>
+          <td>+0s</td>
+          <td><span class="svc-marker">serviced — reset</span></td>
+          <td>Reset to atomic time after Tudor guarantee service (amplitude restored).</td>
+        </tr>
+        
+
+        <tr>
+          <td>2026-11-25</td>
+          <td>evening</td>
+          <td>22:55:00</td>
+          <td>22:55:00</td>
+          <td>+0s</td>
+          <td><span class="ok">+0.00 s/day</span></td>
+          <td>Been wearing it all day</td>
+        </tr>
+        
+
+        <tr>
+          <td>2026-11-26</td>
+          <td>morning</td>
+          <td>10:00:00</td>
+          <td>10:00:00</td>
+          <td>+0s</td>
+          <td><span class="ok">+0.00 s/day</span></td>
+          <td>Rested facedown over night</td>
+        </tr>
+        
+
+        <tr>
+          <td>2026-11-26</td>
+          <td>evening</td>
+          <td>14:57:00</td>
+          <td>14:57:00</td>
+          <td>+0s</td>
+          <td><span class="ok">+0.00 s/day</span></td>
+          <td>Did some work and tinkered with the car, still +-0</td>
+        </tr>
+        
+
+        <tr>
+          <td>2026-11-26</td>
+          <td>evening</td>
+          <td>22:12:00</td>
+          <td>22:12:00</td>
+          <td>+0s</td>
+          <td><span class="ok">+0.00 s/day</span></td>
+          <td>Wore it all day long, feels good, still +-0</td>
+        </tr>
+        
+
+        <tr>
+          <td>2026-11-27</td>
+          <td>morning</td>
+          <td>09:52:00</td>
+          <td>09:52:00</td>
+          <td>+0s</td>
+          <td><span class="ok">+0.00 s/day</span></td>
+          <td>Rested face down all night, still +-0</td>
+        </tr>
+        
+
+        <tr>
+          <td>2026-11-27</td>
+          <td>evening</td>
+          <td>14:25:00</td>
+          <td>14:25:00</td>
+          <td>+0s</td>
+          <td><span class="ok">+0.00 s/day</span></td>
+          <td>Normal desk diving, still +-0</td>
+        </tr>
+        
+
+        <tr>
+          <td>2026-11-28</td>
+          <td>morning</td>
+          <td>08:44:33</td>
+          <td>08:44:34</td>
+          <td>-1s</td>
+          <td><span class="ok">-1.31 s/day</span></td>
+          <td>Rested face down</td>
+        </tr>
+        
+
+        <tr>
+          <td>2026-11-29</td>
+          <td>morning</td>
+          <td>08:41:19</td>
+          <td>08:41:19</td>
+          <td>+0s</td>
+          <td><span class="ok">+1.00 s/day</span></td>
+          <td>Rested face up overnight, back to +-0</td>
+        </tr>
+        
+
+        <tr>
+          <td>2026-11-29</td>
+          <td>evening</td>
+          <td>11:46:00</td>
+          <td>11:46:00</td>
+          <td>+0s</td>
+          <td><span class="ok">+0.00 s/day</span></td>
+          <td>Still +-0, holding steady</td>
+        </tr>
+        
+
+        <tr>
+          <td>2026-11-29</td>
+          <td>evening</td>
+          <td>19:52:11.75</td>
+          <td>19:52:12</td>
+          <td>-0.2s</td>
+          <td><span class="ok">-0.74 s/day</span></td>
+          <td>Logged directly as -0.25s offset (amended)</td>
+        </tr>
+        
+
+        <tr>
+          <td>2026-11-30</td>
+          <td>morning</td>
+          <td>09:34:01</td>
+          <td>09:34:00</td>
+          <td>+1s</td>
+          <td><span class="ok">+2.19 s/day</span></td>
+          <td>Rested face up from midnight; +1s over ~9.5h. Combined with recent -0.5 to -1s/day drift, face-up resting appears to land close to +-0</td>
+        </tr>
+        
+
+        <tr>
+          <td>2026-11-30</td>
+          <td>evening</td>
+          <td>17:30:14</td>
+          <td>17:29:13.3</td>
+          <td>+0.7s</td>
+          <td><span class="ok">-0.91 s/day</span></td>
+          <td>Runs +0.7s fast (amended)</td>
+        </tr>
+        
+
+        <tr>
+          <td>2026-11-30</td>
+          <td>evening</td>
+          <td>22:56:18.7</td>
+          <td>22:56:18</td>
+          <td>+0.7s</td>
+          <td><span class="ok">+0.00 s/day</span></td>
+          <td>Logged directly as +0.7s offset (amended, runs fast, same as last check)</td>
+        </tr>
+        
+
+        <tr>
+          <td>2026-12-01</td>
+          <td>morning</td>
+          <td>07:12:39.5</td>
+          <td>07:12:38</td>
+          <td>+1.5s</td>
+          <td><span class="ok">+2.32 s/day</span></td>
+          <td>Logged directly as +1.5s offset</td>
+        </tr>
+        
+
+        <tr>
+          <td>2026-12-01</td>
+          <td>evening</td>
+          <td>21:24:09</td>
+          <td>21:24:07</td>
+          <td>+2s</td>
+          <td><span class="ok">+0.85 s/day</span></td>
+          <td>Logged directly as ~+2s offset (amended from +1.5, hard to tell precisely); leaving face down overnight to test accuracy by morning</td>
+        </tr>
+        
+
+        <tr>
+          <td>2026-12-02</td>
+          <td>afternoon</td>
+          <td>14:05:37.5</td>
+          <td>14:05:35</td>
+          <td>+2.5s</td>
+          <td><span class="ok">+0.72 s/day</span></td>
+          <td>Logged directly as +2.5s offset</td>
+        </tr>
+        
+
+        <tr>
+          <td>2026-12-03</td>
+          <td>morning</td>
+          <td>08:37:49.75</td>
+          <td>08:37:47</td>
+          <td>+2.8s</td>
+          <td><span class="ok">+0.32 s/day</span></td>
+          <td>Logged directly as +2.75s offset; watch rested dial-down overnight</td>
+        </tr>
+        
+
+        <tr>
+          <td>2026-12-03</td>
+          <td>evening</td>
+          <td>23:04:04</td>
+          <td>23:04:01</td>
+          <td>+2.5s</td>
+          <td><span class="ok">-0.42 s/day</span></td>
+          <td>Logged directly as +2.5s offset</td>
+        </tr>
+        
+
+        <tr>
+          <td>2026-12-04</td>
+          <td>morning</td>
+          <td>08:55:30.6</td>
+          <td>08:55:28</td>
+          <td>+2.6s</td>
+          <td><span class="ok">+0.24 s/day</span></td>
+          <td>Logged directly as +2.6s offset; watch rested face-up overnight</td>
+        </tr>
+        
+
+        <tr>
+          <td>2026-12-04</td>
+          <td>evening</td>
+          <td>21:11:40.5</td>
+          <td>21:11:38</td>
+          <td>+2.5s</td>
+          <td><span class="ok">-0.20 s/day</span></td>
+          <td>Logged directly as +2.5s offset</td>
+        </tr>
+        
+
+        <tr>
+          <td>2026-12-05</td>
+          <td>afternoon</td>
+          <td>13:16:57.5</td>
+          <td>13:16:54</td>
+          <td>+3.5s</td>
+          <td><span class="ok">+1.49 s/day</span></td>
+          <td>Logged directly as +3.5s offset</td>
+        </tr>
+        
+
+        <tr>
+          <td>2026-12-06</td>
+          <td>morning</td>
+          <td>12:20:58</td>
+          <td>12:20:55</td>
+          <td>+3s</td>
+          <td><span class="ok">-0.52 s/day</span></td>
+          <td>Logged directly as approx. +3s offset</td>
+        </tr>
+        
+
+        <tr>
+          <td>2026-12-07</td>
+          <td>morning</td>
+          <td>08:24:00.5</td>
+          <td>08:23:56</td>
+          <td>+4s</td>
+          <td><span class="ok">+1.20 s/day</span></td>
+          <td>Logged directly as approx. +4s offset (arguably closer to 4s fast)</td>
+        </tr>
+        
+
+        <tr>
+          <td>2026-12-07</td>
+          <td>evening</td>
+          <td>20:51:15+3.75s(approx)</td>
+          <td>20:51:15</td>
+          <td>+3.8s</td>
+          <td><span class="ok">-0.48 s/day</span></td>
+          <td>Logged as +3.5 to +4s offset (midpoint 3.75s)</td>
+        </tr>
+        
+
+        <tr>
+          <td>2026-12-08</td>
+          <td>morning</td>
+          <td>09:26:26+3.0s(approx)</td>
+          <td>09:26:26</td>
+          <td>+3s</td>
+          <td><span class="ok">-1.43 s/day</span></td>
+          <td>Logged as +3s offset. Slept with the watch on overnight.</td>
+        </tr>
+        
+    </tbody>
+  </table>
+  <footer>Generated 2026-12-08T09:26:27 · recreated on this machine from session checkpoint data.</footer>
+  <script>
+    // Data embedded inline (not fetched) so this works over file:// without CORS issues.
+    window.__WATCH_DIARY__ = {"watch": "Tudor Pelagos Ultra", "movement": "MT5602-U (COSC + Master Chronometer, spec -2/+4 sec/day)", "entries": [{"logged_at": "2026-10-06T10:02:31+02:00", "date": "2026-10-06", "period": "morning", "watch_time": "10:02:37", "ref_time": "10:02:27", "offset_seconds": 10, "notes": "Baseline: watch deliberately set +10s fast vs atomic clock (expecting daily loss). Rests face up overnight."}, {"logged_at": "2026-10-06T16:13:49+02:00", "date": "2026-10-06", "period": "evening", "watch_time": "16:13:41", "ref_time": "16:13:43", "offset_seconds": -2, "notes": "Leaving watch to rest face up until tomorrow morning. Activity: fairly active today \u2014 walks and carrying lumber."}, {"logged_at": "2026-10-07T07:59:12+02:00", "date": "2026-10-07", "period": "morning", "watch_time": "07:59:03", "ref_time": "07:59:00", "offset_seconds": 3, "notes": "Rested face up overnight (long rest). Net -7s since yesterday morning, now +3s vs the +10s baseline set."}, {"logged_at": "2026-10-07T15:43:03+02:00", "date": "2026-10-07", "period": "evening", "watch_time": "15:43:02", "ref_time": "15:43:00", "offset_seconds": 2, "notes": "Face-down resting experiment (started this morning): watch is +2s vs atomic clock, down 1s vs this morning's +3s reading \u2014 face-down rest + wear today shows minimal drift."}, {"logged_at": "2026-11-25T15:49:03+01:00", "date": "2026-11-25", "period": "morning", "watch_time": "15:49:00", "ref_time": "15:49:00", "offset_seconds": 0, "notes": "Reset to atomic time after Tudor guarantee service (amplitude restored)."}, {"logged_at": "2026-11-25T21:55:09+01:00", "date": "2026-11-25", "period": "evening", "watch_time": "22:55:00", "ref_time": "22:55:00", "offset_seconds": 0, "notes": "Been wearing it all day"}, {"logged_at": "2026-11-26T10:00:07+01:00", "date": "2026-11-26", "period": "morning", "watch_time": "10:00:00", "ref_time": "10:00:00", "offset_seconds": 0, "notes": "Rested facedown over night"}, {"logged_at": "2026-11-26T14:57:29+01:00", "date": "2026-11-26", "period": "evening", "watch_time": "14:57:00", "ref_time": "14:57:00", "offset_seconds": 0, "notes": "Did some work and tinkered with the car, still +-0"}, {"logged_at": "2026-11-26T22:13:00+01:00", "date": "2026-11-26", "period": "evening", "watch_time": "22:12:00", "ref_time": "22:12:00", "offset_seconds": 0, "notes": "Wore it all day long, feels good, still +-0"}, {"logged_at": "2026-11-27T09:52:52+01:00", "date": "2026-11-27", "period": "morning", "watch_time": "09:52:00", "ref_time": "09:52:00", "offset_seconds": 0, "notes": "Rested face down all night, still +-0"}, {"logged_at": "2026-11-27T14:25:56+01:00", "date": "2026-11-27", "period": "evening", "watch_time": "14:25:00", "ref_time": "14:25:00", "offset_seconds": 0, "notes": "Normal desk diving, still +-0"}, {"logged_at": "2026-11-28T08:44:48+01:00", "date": "2026-11-28", "period": "morning", "watch_time": "08:44:33", "ref_time": "08:44:34", "offset_seconds": -1, "notes": "Rested face down"}, {"logged_at": "2026-11-29T08:41:25+01:00", "date": "2026-11-29", "period": "morning", "watch_time": "08:41:19", "ref_time": "08:41:19", "offset_seconds": 0, "notes": "Rested face up overnight, back to +-0"}, {"logged_at": "2026-11-29T11:46:50+01:00", "date": "2026-11-29", "period": "evening", "watch_time": "11:46:00", "ref_time": "11:46:00", "offset_seconds": 0, "notes": "Still +-0, holding steady"}, {"logged_at": "2026-11-29T19:52:12+01:00", "date": "2026-11-29", "period": "evening", "watch_time": "19:52:11.75", "ref_time": "19:52:12", "offset_seconds": -0.25, "notes": "Logged directly as -0.25s offset (amended)"}, {"logged_at": "2026-11-30T09:34:04+01:00", "date": "2026-11-30", "period": "morning", "watch_time": "09:34:01", "ref_time": "09:34:00", "offset_seconds": 1, "notes": "Rested face up from midnight; +1s over ~9.5h. Combined with recent -0.5 to -1s/day drift, face-up resting appears to land close to +-0"}, {"logged_at": "2026-11-30T17:30:22+01:00", "date": "2026-11-30", "period": "evening", "watch_time": "17:30:14", "ref_time": "17:29:13.3", "offset_seconds": 0.7, "notes": "Runs +0.7s fast (amended)"}, {"logged_at": "2026-11-30T22:56:18+01:00", "date": "2026-11-30", "period": "evening", "watch_time": "22:56:18.7", "ref_time": "22:56:18", "offset_seconds": 0.7, "notes": "Logged directly as +0.7s offset (amended, runs fast, same as last check)"}, {"logged_at": "2026-12-01T07:12:38+01:00", "date": "2026-12-01", "period": "morning", "watch_time": "07:12:39.5", "ref_time": "07:12:38", "offset_seconds": 1.5, "notes": "Logged directly as +1.5s offset"}, {"logged_at": "2026-12-01T21:24:07+01:00", "date": "2026-12-01", "period": "evening", "watch_time": "21:24:09", "ref_time": "21:24:07", "offset_seconds": 2, "notes": "Logged directly as ~+2s offset (amended from +1.5, hard to tell precisely); leaving face down overnight to test accuracy by morning"}, {"logged_at": "2026-12-02T14:05:35+01:00", "date": "2026-12-02", "period": "afternoon", "watch_time": "14:05:37.5", "ref_time": "14:05:35", "offset_seconds": 2.5, "notes": "Logged directly as +2.5s offset"}, {"logged_at": "2026-12-03T08:37:47+01:00", "date": "2026-12-03", "period": "morning", "watch_time": "08:37:49.75", "ref_time": "08:37:47", "offset_seconds": 2.75, "notes": "Logged directly as +2.75s offset; watch rested dial-down overnight"}, {"logged_at": "2026-12-03T23:04:01+01:00", "date": "2026-12-03", "period": "evening", "watch_time": "23:04:04", "ref_time": "23:04:01", "offset_seconds": 2.5, "notes": "Logged directly as +2.5s offset"}, {"logged_at": "2026-12-04T08:55:28+01:00", "date": "2026-12-04", "period": "morning", "watch_time": "08:55:30.6", "ref_time": "08:55:28", "offset_seconds": 2.6, "notes": "Logged directly as +2.6s offset; watch rested face-up overnight"}, {"logged_at": "2026-12-04T21:11:38+01:00", "date": "2026-12-04", "period": "evening", "watch_time": "21:11:40.5", "ref_time": "21:11:38", "offset_seconds": 2.5, "notes": "Logged directly as +2.5s offset"}, {"logged_at": "2026-12-05T13:16:54+01:00", "date": "2026-12-05", "period": "afternoon", "watch_time": "13:16:57.5", "ref_time": "13:16:54", "offset_seconds": 3.5, "notes": "Logged directly as +3.5s offset"}, {"logged_at": "2026-12-06T12:20:55+01:00", "date": "2026-12-06", "period": "morning", "watch_time": "12:20:58", "ref_time": "12:20:55", "offset_seconds": 3.0, "notes": "Logged directly as approx. +3s offset"}, {"logged_at": "2026-12-07T08:23:56+01:00", "date": "2026-12-07", "period": "morning", "watch_time": "08:24:00.5", "ref_time": "08:23:56", "offset_seconds": 4.0, "notes": "Logged directly as approx. +4s offset (arguably closer to 4s fast)"}, {"logged_at": "2026-12-07T20:51:15+01:00", "date": "2026-12-07", "period": "evening", "watch_time": "20:51:15+3.75s(approx)", "ref_time": "20:51:15", "offset_seconds": 3.75, "notes": "Logged as +3.5 to +4s offset (midpoint 3.75s)"}, {"logged_at": "2026-12-08T09:26:26+01:00", "date": "2026-12-08", "period": "morning", "watch_time": "09:26:26+3.0s(approx)", "ref_time": "09:26:26", "offset_seconds": 3.0, "notes": "Logged as +3s offset. Slept with the watch on overnight."}], "background": "Watch is ~1 year old. Historical baseline rate (prior to this diary): approx. -1 sec/day, well within spec.", "experiment": "2026-10-07: Testing face-down resting position (previously face-up) to isolate positional drift effect.", "service": "2026-11-25: Returned from Tudor after a guarantee service. Amplitude is back up \u2014 expect accuracy to reset vs. the pre-service readings above.", "service_date": "2026-11-25"};
+  </script>
+</body>
+</html>

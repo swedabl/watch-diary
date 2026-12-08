@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Watch Diary</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="icon.svg" />
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Watch Diary" />
+<meta name="theme-color" content="#0969da" />
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 2rem; color: #1f2328; background: #fff; }
+  h1 { font-size: 1.4rem; margin-bottom: 0.25rem; }
+  .sub { color: #57606a; margin-bottom: 1.5rem; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem; margin-bottom: 1.5rem; }
+  .title-row { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.25rem; }
+  .title-row img { width: 44px; height: 44px; border-radius: 10px; }
+  .title-row h1 { margin: 0; }
+  .card { border: 1px solid #d0d7de; border-radius: 8px; padding: 0.75rem 1rem; }
+  .card .label { font-size: 0.75rem; color: #57606a; text-transform: uppercase; letter-spacing: 0.03em; }
+  .card .value { font-size: 1.3rem; font-weight: 600; margin-top: 0.25rem; }
+  .ok { color: #1a7f37; }
+  .warn { color: #cf222e; }
+  .svc-marker { color: #57606a; font-style: italic; font-size: 0.85rem; }
+  .muted { color: #8c959f; font-size: 0.78rem; }
+  .bg-note { background: #ddf4ff; border: 1px solid #54aeff; border-radius: 6px; padding: 0.6rem 0.9rem; margin-bottom: 0.6rem; font-size: 0.9rem; }
+  .exp-note { background: #fbefff; border: 1px solid #c297ff; border-radius: 6px; padding: 0.6rem 0.9rem; margin-bottom: 0.6rem; font-size: 0.9rem; }
+  .svc-note { background: #dafbe1; border: 1px solid #4ac26b; border-radius: 6px; padding: 0.6rem 0.9rem; margin-bottom: 1rem; font-size: 0.9rem; }
+  table { border-collapse: collapse; width: 100%; margin-top: 1rem; font-size: 0.9rem; }
+  th, td { text-align: left; padding: 0.4rem 0.6rem; border-bottom: 1px solid #d0d7de; }
+  th { color: #57606a; font-weight: 600; }
+  footer { margin-top: 2rem; color: #8c959f; font-size: 0.8rem; }
+  .fab {
+    position: fixed; right: 1.25rem; bottom: 1.25rem; width: 3.5rem; height: 3.5rem;
+    border-radius: 50%; background: #0969da; color: #fff; font-size: 1.6rem;
+    display: flex; align-items: center; justify-content: center; text-decoration: none;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+
+  /* Phone layout: turn the wide log table into a stack of readable cards
+     instead of forcing horizontal scrolling. */
+  @media (max-width: 680px) {
+    body { margin: 1rem; padding-bottom: 4.5rem; }
+    h1 { font-size: 1.15rem; }
+    table, thead, tbody, th, td, tr { display: block; }
+    table { margin-top: 0.75rem; }
+    thead { position: absolute; left: -9999px; top: -9999px; } /* hidden but still readable by screen readers */
+    tbody tr {
+      border: 1px solid #d0d7de; border-radius: 8px; margin-bottom: 0.6rem; padding: 0.4rem 0.6rem;
+    }
+    tbody td {
+      border-bottom: none; padding: 0.3rem 0; display: flex; justify-content: space-between;
+      gap: 0.75rem; align-items: baseline;
+    }
+    tbody td::before {
+      content: attr(data-label); font-size: 0.72rem; font-weight: 600; color: #57606a;
+      text-transform: uppercase; letter-spacing: 0.03em; flex-shrink: 0;
+    }
+    tbody td:empty { display: none; }
+  }
+</style>
+</head>
+<body>
+  <div id="app">Loading…</div>
+  <a class="fab" href="add.html" aria-label="Log a check-in">+</a>
+
+  <script src="config.js"></script>
+  <script src="dashboard.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+  </script>
+</body>
+</html>
