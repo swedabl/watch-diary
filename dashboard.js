@@ -19,6 +19,165 @@ function dailyRate(prev, cur) {
   return (cur.offset_seconds - prev.offset_seconds) / elapsedDays;
 }
 
+// Free-text notes mix two tenses that must not be conflated: "rested face
+// down overnight" (retrospective — describes the stint that just ended)
+// vs. "leaving it face down until tomorrow" (prospective — describes the
+// stint that's about to start). Mixing them up would attribute a night's
+// position to the wrong gap between check-ins.
+const PROSPECTIVE_RE = /\bleaving\b|\buntil tomorrow\b|\bwill rest\b|\bgoing to rest\b/i;
+
+function matchUpDown(text) {
+  const up = /face[\s-]?up|dial[\s-]?up/.test(text);
+  const down = /face[\s-]?down|dial[\s-]?down/.test(text);
+  if (up && !down) return "up";
+  if (down && !up) return "down";
+  return null;
+}
+
+// Position the entry's own check-in just finished resting in — i.e. what
+// its note/activity says happened BEFORE this reading. Returns null for
+// forward-looking phrasing ("leaving ... until tomorrow"), since that
+// describes the next stint, not this one, and null for non-position
+// activities like "Worn"/"Desk dived"/"Slept with it on".
+function classifyRetrospective(entry) {
+  const text = `${entry.activity || ""} ${entry.notes || ""}`.toLowerCase();
+  if (PROSPECTIVE_RE.test(text)) return null;
+  return matchUpDown(text);
+}
+
+// Position the entry's note says the watch is being LEFT in, for the
+// stint that starts at this check-in and ends at the next one (only
+// meaningful for older free-text entries with forward-looking phrasing;
+// the structured "activity" field is always retrospective).
+function classifyProspective(entry) {
+  const text = `${entry.activity || ""} ${entry.notes || ""}`.toLowerCase();
+  if (!PROSPECTIVE_RE.test(text)) return null;
+  return matchUpDown(text);
+}
+
+// Pairs consecutive check-ins that bracket a single clean overnight-length
+// rest stint (5-22h apart, not spanning a service reset) and whose later
+// check-in (retrospective) — or, failing that, the earlier check-in
+// (prospective) — records a clear face-up or face-down resting position.
+// Returns per-position sample count and mean s/day rate so the dashboard
+// can suggest which way to rest the watch.
+function restPositionInsight(entries, serviceDate) {
+  const dateOf = (e) => e.logged_at.slice(0, 10);
+  const buckets = { up: [], down: [] };
+  for (let i = 1; i < entries.length; i++) {
+    const prev = entries[i - 1], cur = entries[i];
+    if (serviceDate && dateOf(prev) < serviceDate && serviceDate <= dateOf(cur)) continue;
+    const hours = (parseDt(cur.logged_at) - parseDt(prev.logged_at)) / 3600000;
+    if (hours < 5 || hours > 22) continue;
+    const pos = classifyRetrospective(cur) || classifyProspective(prev);
+    if (!pos) continue;
+    const rate = dailyRate(prev, cur);
+    if (rate === null) continue;
+    buckets[pos].push(rate);
+  }
+  const avg = (arr) => arr.reduce((a, b) => a + b, 0) / arr.length;
+  return {
+    up: buckets.up.length ? { n: buckets.up.length, mean: avg(buckets.up) } : null,
+    down: buckets.down.length ? { n: buckets.down.length, mean: avg(buckets.down) } : null,
+  };
+}
+
+function buildPositionAdvice(insight) {
+  const { up, down } = insight;
+  if (!up && !down) {
+    return `<div class="pos-note"><strong>Resting position advisor:</strong> no clean overnight face-up/face-down rests logged yet. Pick "Rested face up" or "Rested face down" under "What have you done with it" a few times to build this out.</div>`;
+  }
+  if (!up || !down) {
+    const have = up ? "face-up" : "face-down";
+    const missing = up ? "face-down" : "face-up";
+    const stat = up || down;
+    return `<div class="pos-note"><strong>Resting position advisor:</strong> only ${have} overnight rests are logged so far (n=${stat.n}, avg ${fmtOffset(stat.mean)} s/day). Log a few ${missing} overnight rests too so the two can be compared.</div>`;
+  }
+  const diff = up.mean - down.mean;
+  const faster = diff >= 0 ? "face-up" : "face-down";
+  const slower = diff >= 0 ? "face-down" : "face-up";
+  const lowConfidence = up.n < 3 || down.n < 3;
+  return `<div class="pos-note">
+    <strong>Resting position advisor:</strong> face-up overnight rests run ${fmtOffset(up.mean)} s/day on average (n=${up.n}); face-down rests run ${fmtOffset(down.mean)} s/day (n=${down.n}).
+    Resting <strong>${faster}</strong> correlates with a faster (more positive) rate and <strong>${slower}</strong> with a slower one.
+    To slow the watch down, rest it <strong>${slower}</strong>; to speed it up, rest it <strong>${faster}</strong>.
+    ${lowConfidence ? '<br><span class="muted">Small sample so far — treat as an early lead, not a settled conclusion.</span>' : ""}
+  </div>`;
+}
+
+// Assumed length of a typical overnight rest, used to project tonight's
+// offset from the last logged reading. The per-position rates are stored
+// in s/day, so this only scales that rate to a partial-day stint; it does
+// not depend on how long the historical rest intervals happened to be.
+const ASSUMED_REST_HOURS = 10;
+
+// Below this combined up+down sample size, the per-position means are too
+// noisy to act on night-to-night — only show the advisory stats, not a
+// directive recommendation.
+const MIN_TOTAL_SAMPLE_FOR_RECOMMENDATION = 8;
+
+// Projects tonight's offset for each known position from the latest
+// logged reading, then recommends whichever position keeps the watch at
+// or ahead of its reference time (the stated goal: never run slow). When
+// both positions are safe, prefers face-down since it drifts less and
+// avoids needlessly racing the offset further ahead; when only one is
+// safe, that one wins regardless of drift size; when neither is safe,
+// picks the smaller shortfall and flags it clearly.
+function recommendNextRest(entries, insight) {
+  if (!entries.length) return null;
+  const latest = entries[entries.length - 1];
+  const currentOffset = Number(latest.offset_seconds);
+  const frac = ASSUMED_REST_HOURS / 24;
+  const proj = {
+    up: insight.up ? currentOffset + insight.up.mean * frac : null,
+    down: insight.down ? currentOffset + insight.down.mean * frac : null,
+  };
+  const totalN = (insight.up ? insight.up.n : 0) + (insight.down ? insight.down.n : 0);
+  return { currentOffset, latest, proj, totalN };
+}
+
+function buildTonightRecommendation(rec) {
+  if (!rec) return "";
+  const { currentOffset, latest, proj, totalN } = rec;
+  if (proj.up === null && proj.down === null) return "";
+  if (totalN <= MIN_TOTAL_SAMPLE_FOR_RECOMMENDATION) {
+    return `<div class="pos-note"><strong>Tonight's recommendation:</strong> not active yet — needs more than ${MIN_TOTAL_SAMPLE_FOR_RECOMMENDATION} logged overnight rests to be reliable (currently n=${totalN}). Keep logging "Rested face up/down" entries.</div>`;
+  }
+
+  const fmtProj = (v) => (v === null ? "n/a" : `${fmtOffset(v)}s`);
+  const safe = { up: proj.up !== null && proj.up >= 0, down: proj.down !== null && proj.down >= 0 };
+
+  let choice, reason;
+  if (safe.up && safe.down) {
+    // Both keep it non-negative — prefer whichever stays closer to 0.
+    choice = Math.abs(proj.down) <= Math.abs(proj.up) ? "down" : "up";
+    reason = "both positions are projected to keep it at or ahead of reference tonight; picking the one that drifts least.";
+  } else if (safe.down && !safe.up) {
+    choice = "down";
+    reason = "face-up is projected to go negative (running slow) tonight.";
+  } else if (safe.up && !safe.down) {
+    choice = "up";
+    reason = "face-down is projected to go negative (running slow) tonight.";
+  } else {
+    // Neither is safe (or one side has no data) — pick the smaller shortfall.
+    const candidates = Object.entries(proj).filter(([, v]) => v !== null);
+    candidates.sort((a, b) => b[1] - a[1]);
+    choice = candidates.length ? candidates[0][0] : null;
+    reason = choice
+      ? "both positions are projected to dip slightly negative tonight — this one loses the least. Consider checking it mid-stint."
+      : "not enough position data yet to project tonight.";
+  }
+  if (!choice) {
+    return `<div class="pos-note"><strong>Tonight's recommendation:</strong> ${reason}</div>`;
+  }
+
+  return `<div class="pos-note">
+    <strong>Tonight's recommendation: rest it face-${choice}.</strong>
+    Last reading (${latest.logged_at.slice(0, 10)}) was ${fmtOffset(currentOffset)}s. Assuming a ~${ASSUMED_REST_HOURS}h rest,
+    face-up projects to ${fmtProj(proj.up)}, face-down projects to ${fmtProj(proj.down)} by morning — ${reason}
+  </div>`;
+}
+
 // Least-squares linear regression of offset vs. elapsed time, in s/day.
 // Using the whole series (not just the first/last reading) means a single
 // noisy check-in (shutter-timing jitter of a few tenths of a second) barely
@@ -154,6 +313,10 @@ async function render() {
       .map((k) => `<div class="${k === "background" ? "bg-note" : k === "experiment" ? "exp-note" : "svc-note"}">${escapeHtml(cfg.banners[k])}</div>`)
       .join("");
 
+    const posInsight = restPositionInsight(entries, cfg.serviceDate);
+    const positionAdvice = buildPositionAdvice(posInsight);
+    const tonightAdvice = buildTonightRecommendation(recommendNextRest(entries, posInsight));
+
     root.innerHTML = `
       <div class="title-row">
         <img src="icon.svg" alt="" />
@@ -167,6 +330,8 @@ async function render() {
         ${rateCards}
         <div class="card"><div class="label">Spec range</div><div class="value">${cfg.specMin >= 0 ? "+" : ""}${cfg.specMin}/${cfg.specMax >= 0 ? "+" : ""}${cfg.specMax} s/day</div></div>
       </div>
+      ${positionAdvice}
+      ${tonightAdvice}
       <h2>Drift over time</h2>
       ${buildSvg(entries, cfg.specMin, cfg.specMax)}
       <h2>Log</h2>
