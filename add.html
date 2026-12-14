@@ -73,9 +73,10 @@
   <label for="photoInput">1. Photo of the watch face</label>
   <label class="photo-input" id="photoLabel" for="photoInput">📷 Add photo</label>
   <p style="font-size:12px; color:#656d76; margin:2px 0 8px;">
-    Tip: take the photo with your regular Camera app first, then tap "Add photo" and choose
-    <strong>Photo Library</strong> — iOS strips the timestamp from photos captured directly
-    inline on a website.
+    Take the photo with your regular Camera app first, then tap "Add photo" and choose
+    <strong>Photo Library</strong>. Photos captured inline (the "Take Photo" option in the
+    picker) lose their EXIF timestamp, so this app can't use them as a reference time —
+    pick from your library instead.
   </p>
   <input id="photoInput" type="file" accept="image/*" style="display:none" />
   <img id="preview" alt="Watch face preview" />
@@ -227,14 +228,15 @@
         if (!sthlm.exact) exifBox.classList.add("warn");
         prefillWatchTime(sthlm.time);
       } catch (err) {
-        // No usable EXIF timestamp (common for inline iOS web captures).
-        // Fall back to "now" so you're never blocked from saving — just
-        // flagged that it's approximate rather than camera-exact.
-        const fallback = currentStockholmFallback();
-        exifResult = { raw: null, isoLocal: null, offset: null, isoWithOffset: fallback.isoWithOffset, stockholm: fallback };
-        exifBox.classList.add("warn");
-        exifBox.textContent = `No EXIF timestamp on this photo (${err.message}) — using current time ${fallback.time} as the reference instead. For an exact camera timestamp, pick the photo from your Photo Library instead of capturing it inline.`;
-        prefillWatchTime(fallback.time);
+        // No usable EXIF timestamp (common for inline iOS web captures, which
+        // strip it). Rather than silently falling back to "now" — which would
+        // let an imprecise reading through as if it were camera-exact — block
+        // submission and require a photo that actually carries EXIF data.
+        exifResult = null;
+        preview.style.display = "none";
+        exifBox.className = "exif-box warn";
+        exifBox.textContent = `This photo has no EXIF timestamp (${err.message}), so it can't be used as a reference time. Tap "Add photo" again and choose it from your Photo Library instead of capturing it inline — inline captures lose the timestamp.`;
+        watchTimeInput.value = "";
         try {
           diagBox.value = await diagnoseFile(file);
           diagBox.style.display = "block";
