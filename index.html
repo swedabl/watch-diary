@@ -12,28 +12,115 @@
 <meta name="apple-mobile-web-app-title" content="Watch Diary" />
 <meta name="theme-color" content="#0969da" />
 <style>
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 2rem; color: #1f2328; background: #fff; }
-  h1 { font-size: 1.4rem; margin-bottom: 0.25rem; }
-  .sub { color: #57606a; margin-bottom: 1.5rem; }
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem; margin-bottom: 1.5rem; }
-  .title-row { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.25rem; }
-  .title-row img { width: 44px; height: 44px; border-radius: 10px; }
-  .title-row h1 { margin: 0; }
-  .card { border: 1px solid #d0d7de; border-radius: 8px; padding: 0.75rem 1rem; }
-  .card .label { font-size: 0.75rem; color: #57606a; text-transform: uppercase; letter-spacing: 0.03em; }
-  .card .value { font-size: 1.3rem; font-weight: 600; margin-top: 0.25rem; }
-  .ok { color: #1a7f37; }
-  .warn { color: #cf222e; }
-  .svc-marker { color: #57606a; font-style: italic; font-size: 0.85rem; }
-  .muted { color: #8c959f; font-size: 0.78rem; }
-  .bg-note { background: #ddf4ff; border: 1px solid #54aeff; border-radius: 6px; padding: 0.6rem 0.9rem; margin-bottom: 0.6rem; font-size: 0.9rem; }
-  .exp-note { background: #fbefff; border: 1px solid #c297ff; border-radius: 6px; padding: 0.6rem 0.9rem; margin-bottom: 0.6rem; font-size: 0.9rem; }
-  .svc-note { background: #dafbe1; border: 1px solid #4ac26b; border-radius: 6px; padding: 0.6rem 0.9rem; margin-bottom: 1rem; font-size: 0.9rem; }
-  .pos-note { background: #fff8c5; border: 1px solid #d4a72c; border-radius: 6px; padding: 0.6rem 0.9rem; margin-bottom: 1.5rem; font-size: 0.9rem; line-height: 1.5; }
-  table { border-collapse: collapse; width: 100%; margin-top: 1rem; font-size: 0.9rem; }
-  th, td { text-align: left; padding: 0.4rem 0.6rem; border-bottom: 1px solid #d0d7de; }
-  th { color: #57606a; font-weight: 600; }
-  footer { margin-top: 2rem; color: #8c959f; font-size: 0.8rem; }
+  :root {
+    --blue: #0969da;
+    --green: #1a7f37;
+    --red: #cf222e;
+    --ink: #1f2328;
+    --muted: #57606a;
+    --faint: #8c959f;
+    --line: #d0d7de;
+    --bg-card: #ffffff;
+    --bg-page: #f6f8fa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    margin: 0; padding: 1.75rem 1.5rem 5rem; color: var(--ink); background: var(--bg-page);
+  }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  h1 { font-size: 1.5rem; margin: 0; }
+  .sub { color: var(--muted); margin-bottom: 1.5rem; font-size: 0.95rem; }
+  .title-row { display: flex; align-items: center; gap: 0.9rem; margin-bottom: 0.3rem; }
+  .title-row .icon-wrap {
+    width: 48px; height: 48px; border-radius: 12px;
+    background: linear-gradient(135deg, #0969da, #54aeff);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .title-row .icon-wrap img { width: 30px; height: 30px; filter: brightness(0) invert(1); }
+
+  /* Stat cards */
+  .cards {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.85rem; margin-bottom: 1.5rem;
+  }
+  .card {
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 0.9rem 1.1rem 1rem; position: relative; overflow: hidden;
+    box-shadow: 0 1px 2px rgba(31,35,40,0.04);
+  }
+  .card .accent { position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--blue); }
+  .card .accent.ok { background: var(--green); }
+  .card .accent.warn { background: var(--red); }
+  .card .icon-badge { font-size: 1.1rem; margin-bottom: 0.3rem; display: block; }
+  .card .label {
+    font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600;
+  }
+  .card .value { font-size: 1.55rem; font-weight: 700; margin-top: 0.2rem; line-height: 1.1; }
+  .card .hint { font-size: 0.74rem; color: var(--faint); margin-top: 0.25rem; }
+
+  .ok { color: var(--green); }
+  .warn { color: var(--red); }
+  .svc-marker { color: var(--muted); font-style: italic; font-size: 0.85rem; }
+  .muted { color: var(--faint); font-size: 0.78rem; }
+  .dq-banner {
+    background: #fff8f6; border: 1px solid #ffb1a1; border-left: 4px solid var(--red);
+    border-radius: 8px; padding: 0.8rem 1rem; margin-bottom: 1.25rem; font-size: 0.88rem; line-height: 1.5;
+  }
+  .dq-banner strong { color: var(--red); }
+  .bg-note, .exp-note, .svc-note, .pos-note {
+    border-radius: 8px; padding: 0.7rem 1rem; margin-bottom: 0.7rem; font-size: 0.9rem; line-height: 1.5;
+  }
+  .bg-note { background: #ddf4ff; border: 1px solid #54aeff; }
+  .exp-note { background: #fbefff; border: 1px solid #c297ff; }
+  .svc-note { background: #dafbe1; border: 1px solid #4ac26b; }
+  .pos-note { background: #fff8c5; border: 1px solid #d4a72c; margin-bottom: 1.5rem; }
+
+  h2 { font-size: 1.15rem; margin: 1.75rem 0 0.75rem; }
+  .chart-card { background: var(--bg-card); border: 1px solid var(--line); border-radius: 12px; padding: 1rem; }
+
+  /* Weekly accordion log */
+  .week {
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 10px;
+    margin-bottom: 0.65rem; overflow: hidden;
+  }
+  .week > summary {
+    list-style: none; cursor: pointer; padding: 0.75rem 1rem; display: flex; align-items: center;
+    justify-content: space-between; gap: 0.75rem; font-weight: 600; font-size: 0.92rem;
+  }
+  .week > summary::-webkit-details-marker { display: none; }
+  .week > summary::before {
+    content: "▸"; display: inline-block; margin-right: 0.5rem; color: var(--faint);
+    transition: transform 0.15s ease;
+  }
+  .week[open] > summary::before { transform: rotate(90deg); }
+  .week-meta { font-weight: 400; color: var(--muted); font-size: 0.82rem; }
+  .week-rate { font-variant-numeric: tabular-nums; }
+  .week-body { padding: 0 1rem 0.9rem; border-top: 1px solid #eef1f4; }
+
+  .entry-card {
+    display: flex; gap: 0.75rem; padding: 0.65rem 0; border-bottom: 1px solid #eef1f4;
+    align-items: flex-start;
+  }
+  .entry-card:last-child { border-bottom: none; }
+  .entry-date { flex-shrink: 0; width: 64px; text-align: center; padding-top: 0.1rem; }
+  .entry-date .d { font-size: 1.15rem; font-weight: 700; line-height: 1; }
+  .entry-date .m { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; }
+  .entry-main { flex: 1; min-width: 0; }
+  .entry-top { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: baseline; margin-bottom: 0.15rem; }
+  .pill {
+    font-size: 0.68rem; font-weight: 600; padding: 0.08rem 0.45rem; border-radius: 999px;
+    background: #f0f3f6; color: var(--muted); text-transform: capitalize;
+  }
+  .entry-offset { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .entry-rate { font-size: 0.78rem; }
+  .entry-notes { font-size: 0.82rem; color: var(--muted); margin-top: 0.15rem; }
+  .dup-flag {
+    font-size: 0.68rem; font-weight: 700; color: var(--red); background: #fff0ee;
+    border: 1px solid #ffb1a1; border-radius: 999px; padding: 0.05rem 0.45rem; margin-left: 0.3rem;
+  }
+
+  footer { margin-top: 2.25rem; color: var(--faint); font-size: 0.8rem; }
   .fab {
     position: fixed; right: 1.25rem; bottom: 1.25rem; width: 3.5rem; height: 3.5rem;
     border-radius: 50%; background: #0969da; color: #fff; font-size: 1.6rem;
@@ -41,31 +128,17 @@
     box-shadow: 0 2px 8px rgba(0,0,0,0.2);
   }
 
-  /* Phone layout: turn the wide log table into a stack of readable cards
-     instead of forcing horizontal scrolling. */
   @media (max-width: 680px) {
-    body { margin: 1rem; padding-bottom: 4.5rem; }
-    h1 { font-size: 1.15rem; }
-    table, thead, tbody, th, td, tr { display: block; }
-    table { margin-top: 0.75rem; }
-    thead { position: absolute; left: -9999px; top: -9999px; } /* hidden but still readable by screen readers */
-    tbody tr {
-      border: 1px solid #d0d7de; border-radius: 8px; margin-bottom: 0.6rem; padding: 0.4rem 0.6rem;
-    }
-    tbody td {
-      border-bottom: none; padding: 0.3rem 0; display: flex; justify-content: space-between;
-      gap: 0.75rem; align-items: baseline;
-    }
-    tbody td::before {
-      content: attr(data-label); font-size: 0.72rem; font-weight: 600; color: #57606a;
-      text-transform: uppercase; letter-spacing: 0.03em; flex-shrink: 0;
-    }
-    tbody td:empty { display: none; }
+    body { padding: 1.25rem 0.9rem 5rem; }
+    h1 { font-size: 1.2rem; }
+    .entry-date { width: 48px; }
   }
 </style>
 </head>
 <body>
-  <div id="app">Loading…</div>
+  <div class="wrap">
+    <div id="app">Loading…</div>
+  </div>
   <a class="fab" href="add.html" aria-label="Log a check-in">+</a>
 
   <script src="config.js"></script>

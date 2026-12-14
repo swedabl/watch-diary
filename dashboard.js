@@ -242,42 +242,119 @@ function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
-function buildRows(entries, serviceDate, specMin, specMax) {
+// Flags entries that share an identical logged_at + watch_time + ref_time +
+// offset — almost always an accidental double-submit from the log form
+// rather than two genuinely distinct check-ins. Informational only; nothing
+// is deleted automatically.
+function findDuplicates(entries) {
+  const seen = new Map();
+  const dupIds = new Set();
+  for (const e of entries) {
+    const sig = `${e.logged_at}|${e.watch_time}|${e.ref_time}|${e.offset_seconds}`;
+    if (seen.has(sig)) {
+      dupIds.add(e.id);
+      dupIds.add(seen.get(sig));
+    } else {
+      seen.set(sig, e.id);
+    }
+  }
+  return dupIds;
+}
+
+function mondayOf(d) {
+  const date = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+  const day = date.getUTCDay(); // 0 = Sunday
+  const diff = (day === 0 ? -6 : 1) - day;
+  date.setUTCDate(date.getUTCDate() + diff);
+  return date;
+}
+function fmtDay(d) {
+  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+}
+function groupByWeek(entries) {
+  const groups = new Map();
+  for (const e of entries) {
+    const weekStart = mondayOf(parseDt(e.logged_at));
+    const key = weekStart.toISOString().slice(0, 10);
+    if (!groups.has(key)) groups.set(key, { weekStart, entries: [] });
+    groups.get(key).entries.push(e);
+  }
+  return [...groups.values()].sort((a, b) => b.weekStart - a.weekStart);
+}
+
+// Builds the log as a list of collapsible weekly sections (most recent two
+// expanded by default) instead of one long table, so a growing history stays
+// scannable. Each entry keeps the same rate-since-last / smoothed-average /
+// service-reset logic as before, and duplicates (see findDuplicates) get a
+// small inline flag.
+function buildWeekAccordion(entries, serviceDate, specMin, specMax, dupIds) {
+  const weeks = groupByWeek(entries);
+  const rateByEntryId = new Map();
   let prev = null;
-  const rows = [];
   let window = []; // trailing pairwise rates, reset across a service gap
   for (const e of entries) {
     const dateOf = (x) => x.logged_at.slice(0, 10);
     const crossesService = serviceDate && prev && dateOf(prev) < serviceDate && serviceDate <= dateOf(e);
     if (crossesService) window = [];
     const rate = prev && !crossesService ? dailyRate(prev, e) : null;
-    let status = "";
     if (rate !== null) {
       window.push(rate);
       if (window.length > 3) window.shift();
-      const smoothed = window.reduce((a, b) => a + b, 0) / window.length;
-      const ok = inSpec(rate, specMin, specMax);
-      status = `<span class="${ok ? "ok" : "warn"}">${rate >= 0 ? "+" : ""}${rate.toFixed(2)} s/day</span>`;
-      if (window.length > 1) {
-        status += `<br><span class="muted">~${smoothed >= 0 ? "+" : ""}${smoothed.toFixed(2)} s/day (${window.length}-pt avg)</span>`;
-      }
-    } else if (crossesService) {
-      status = '<span class="svc-marker">serviced — reset</span>';
     }
-    rows.push(`
-      <tr>
-        <td data-label="Date">${dateOf(e)}</td>
-        <td data-label="Period">${escapeHtml(e.period || "")}</td>
-        <td data-label="Activity">${escapeHtml(e.activity || "")}</td>
-        <td data-label="Watch time">${escapeHtml(e.watch_time)}</td>
-        <td data-label="Reference">${escapeHtml(e.ref_time)}</td>
-        <td data-label="Offset">${fmtOffset(e.offset_seconds)}s</td>
-        <td data-label="Rate since last">${status}</td>
-        <td data-label="Notes">${escapeHtml(e.notes)}</td>
-      </tr>`);
+    rateByEntryId.set(e.id, { rate, crossesService, smoothed: rate !== null ? window.reduce((a, b) => a + b, 0) / window.length : null, windowLen: window.length });
     prev = e;
   }
-  return rows.join("\n");
+
+  return weeks.map(({ weekStart, entries: weekEntries }, idx) => {
+    const weekEnd = new Date(weekStart);
+    weekEnd.setUTCDate(weekEnd.getUTCDate() + 6);
+    const sortedDesc = [...weekEntries].sort((a, b) => parseDt(b.logged_at) - parseDt(a.logged_at));
+    const rates = weekEntries.map((e) => rateByEntryId.get(e.id).rate).filter((r) => r !== null);
+    const weekAvg = rates.length ? rates.reduce((a, b) => a + b, 0) / rates.length : null;
+    const weekAvgOk = inSpec(weekAvg, specMin, specMax);
+    const dupInWeek = weekEntries.some((e) => dupIds.has(e.id));
+
+    const cards = sortedDesc.map((e) => {
+      const d = parseDt(e.logged_at);
+      const day = d.toLocaleDateString("en-GB", { day: "numeric", timeZone: "UTC" });
+      const mon = d.toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" });
+      const info = rateByEntryId.get(e.id);
+      let rateHtml = "";
+      if (info.crossesService) {
+        rateHtml = '<span class="svc-marker">serviced — reset</span>';
+      } else if (info.rate !== null) {
+        const ok = inSpec(info.rate, specMin, specMax);
+        rateHtml = `<span class="entry-rate ${ok ? "ok" : "warn"}">${info.rate >= 0 ? "+" : ""}${info.rate.toFixed(2)} s/day</span>`;
+        if (info.windowLen > 1) {
+          rateHtml += `<br><span class="muted">~${info.smoothed >= 0 ? "+" : ""}${info.smoothed.toFixed(2)} s/day (${info.windowLen}-pt avg)</span>`;
+        }
+      }
+      const isDup = dupIds.has(e.id);
+      return `
+      <div class="entry-card">
+        <div class="entry-date"><div class="d">${day}</div><div class="m">${mon}</div></div>
+        <div class="entry-main">
+          <div class="entry-top">
+            ${e.period ? `<span class="pill">${escapeHtml(e.period)}</span>` : ""}
+            ${e.activity ? `<span class="pill">${escapeHtml(e.activity)}</span>` : ""}
+            <span class="entry-offset">${fmtOffset(e.offset_seconds)}s</span>
+            ${rateHtml}
+            ${isDup ? '<span class="dup-flag" title="Same timestamp + readings as another entry">possible duplicate</span>' : ""}
+          </div>
+          ${e.notes ? `<div class="entry-notes">${escapeHtml(e.notes)}</div>` : ""}
+        </div>
+      </div>`;
+    }).join("");
+
+    return `
+    <details class="week" ${idx < 2 ? "open" : ""}>
+      <summary>
+        <span>Week of ${fmtDay(weekStart)} – ${fmtDay(weekEnd)}</span>
+        <span class="week-meta">${weekEntries.length} check-in${weekEntries.length === 1 ? "" : "s"}${weekAvg !== null ? ` · <span class="week-rate ${weekAvgOk ? "ok" : "warn"}">${weekAvg >= 0 ? "+" : ""}${weekAvg.toFixed(2)} s/day avg</span>` : ""}${dupInWeek ? ' · <span class="dup-flag">dup</span>' : ""}</span>
+      </summary>
+      <div class="week-body">${cards}</div>
+    </details>`;
+  }).join("\n");
 }
 
 async function loadEntries(cfg) {
@@ -293,20 +370,31 @@ async function render() {
   const root = document.getElementById("app");
   try {
     const entries = await loadEntries(cfg);
+    const dupIds = findDuplicates(entries);
     const lastOffset = entries.length ? entries[entries.length - 1].offset_seconds : null;
     const [pre, post] = splitByService(entries, cfg.serviceDate);
+    const activeGroup = cfg.serviceDate ? post : entries;
+    const rate = overallRate(activeGroup);
+    const rateOk = inSpec(rate, cfg.specMin, cfg.specMax);
 
-    const rateCard = (label, group) => {
-      const r = overallRate(group);
-      const ok = inSpec(r, cfg.specMin, cfg.specMax);
-      const cls = r !== null ? (ok ? "ok" : "warn") : "";
-      const val = r !== null ? `${r >= 0 ? "+" : ""}${r.toFixed(2)} s/day` : "—";
-      return `<div class="card"><div class="label">${label}</div><div class="value ${cls}">${val}</div></div>`;
-    };
+    const now = entries.length ? parseDt(entries[entries.length - 1].logged_at) : new Date();
+    const weekAgo = new Date(now);
+    weekAgo.setUTCDate(weekAgo.getUTCDate() - 7);
+    const thisWeekCount = entries.filter((e) => parseDt(e.logged_at) >= weekAgo).length;
+    const daysSinceService = cfg.serviceDate ? Math.round((now - new Date(cfg.serviceDate + "T00:00:00Z")) / 86400000) : null;
 
-    const rateCards = cfg.serviceDate
-      ? rateCard("Avg rate (pre-service)", pre) + rateCard("Avg rate (post-service)", post)
-      : rateCard("Avg daily rate", entries);
+    const dqBanner = dupIds.size
+      ? `<div class="dq-banner">⚠️ <strong>Data quality:</strong> found ${dupIds.size} entries that look like duplicates (identical timestamp, watch time, reference time, and offset) — likely a double-submit in the log form. Flagged below in the weekly log; nothing is deleted automatically.</div>`
+      : "";
+
+    const statCards = `
+      <div class="cards">
+        <div class="card"><div class="accent"></div><span class="icon-badge">📝</span><div class="label">Check-ins</div><div class="value">${entries.length}</div></div>
+        <div class="card"><div class="accent ${lastOffset === null ? "" : (lastOffset >= 0 ? "ok" : "warn")}"></div><span class="icon-badge">⏱️</span><div class="label">Current offset</div><div class="value ${lastOffset !== null ? (lastOffset >= 0 ? "ok" : "warn") : ""}">${lastOffset !== null ? fmtOffset(lastOffset) + "s" : "—"}</div><div class="hint">vs. atomic reference</div></div>
+        <div class="card"><div class="accent ${rate !== null ? (rateOk ? "ok" : "warn") : ""}"></div><span class="icon-badge">📈</span><div class="label">Avg rate${cfg.serviceDate ? " (post-service)" : ""}</div><div class="value ${rate !== null ? (rateOk ? "ok" : "warn") : ""}">${rate !== null ? `${rate >= 0 ? "+" : ""}${rate.toFixed(2)} s/d` : "—"}</div><div class="hint">spec ${cfg.specMin >= 0 ? "+" : ""}${cfg.specMin}/${cfg.specMax >= 0 ? "+" : ""}${cfg.specMax} s/day</div></div>
+        <div class="card"><div class="accent"></div><span class="icon-badge">🗓️</span><div class="label">This week</div><div class="value">${thisWeekCount}</div><div class="hint">check-ins, trailing 7d</div></div>
+        ${cfg.serviceDate ? `<div class="card"><div class="accent"></div><span class="icon-badge">🔧</span><div class="label">Since service</div><div class="value">${daysSinceService}d</div><div class="hint">${cfg.serviceDate}</div></div>` : ""}
+      </div>`;
 
     const banners = ["background", "experiment", "service"]
       .filter((k) => cfg.banners && cfg.banners[k])
@@ -319,26 +407,19 @@ async function render() {
 
     root.innerHTML = `
       <div class="title-row">
-        <img src="icon.svg" alt="" />
+        <div class="icon-wrap"><img src="icon.svg" alt="" /></div>
         <h1>${escapeHtml(cfg.watch)} — Accuracy Diary</h1>
       </div>
       <div class="sub">${escapeHtml(cfg.movement)}</div>
+      ${dqBanner}
+      ${statCards}
       ${banners}
-      <div class="cards">
-        <div class="card"><div class="label">Check-ins</div><div class="value">${entries.length}</div></div>
-        <div class="card"><div class="label">Current offset</div><div class="value">${lastOffset !== null ? fmtOffset(lastOffset) + "s" : "—"}</div></div>
-        ${rateCards}
-        <div class="card"><div class="label">Spec range</div><div class="value">${cfg.specMin >= 0 ? "+" : ""}${cfg.specMin}/${cfg.specMax >= 0 ? "+" : ""}${cfg.specMax} s/day</div></div>
-      </div>
       ${positionAdvice}
       ${tonightAdvice}
       <h2>Drift over time</h2>
-      ${buildSvg(entries, cfg.specMin, cfg.specMax)}
-      <h2>Log</h2>
-      <table>
-        <thead><tr><th>Date</th><th>Period</th><th>Activity</th><th>Watch time</th><th>Reference</th><th>Offset</th><th>Rate since last</th><th>Notes</th></tr></thead>
-        <tbody>${buildRows(entries, cfg.serviceDate, cfg.specMin, cfg.specMax)}</tbody>
-      </table>
+      <div class="chart-card">${buildSvg(entries, cfg.specMin, cfg.specMax)}</div>
+      <h2>Log, by week <span class="muted">(click a week to expand/collapse)</span></h2>
+      ${buildWeekAccordion(entries, cfg.serviceDate, cfg.specMin, cfg.specMax, dupIds)}
       <footer>Live from Supabase · loaded ${new Date().toISOString().slice(0, 19)}</footer>
     `;
   } catch (err) {
