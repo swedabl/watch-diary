@@ -11,7 +11,7 @@ window.WATCH_DIARY_CONFIG = {
   specMax: 4,
   banners: {
     background: "Watch is ~1 year old. Historical baseline rate (prior to this diary): approx. -1 sec/day, well within spec.",
-    experiment: "2026-10-07: Testing face-down resting position (previously face-up) to isolate positional drift effect.",
+    experiment: "2026-10-07: Testing dial-down resting position (previously dial-up) to isolate positional drift effect.",
     service: "2026-11-25: Returned from Tudor after a guarantee service. Amplitude is back up — expect accuracy to reset vs. the pre-service readings above.",
   },
   serviceDate: "2026-11-25",

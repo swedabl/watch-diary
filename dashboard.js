@@ -19,9 +19,9 @@ function dailyRate(prev, cur) {
   return (cur.offset_seconds - prev.offset_seconds) / elapsedDays;
 }
 
-// Free-text notes mix two tenses that must not be conflated: "rested face
+// Free-text notes mix two tenses that must not be conflated: "rested dial
 // down overnight" (retrospective — describes the stint that just ended)
-// vs. "leaving it face down until tomorrow" (prospective — describes the
+// vs. "leaving it dial down until tomorrow" (prospective — describes the
 // stint that's about to start). Mixing them up would attribute a night's
 // position to the wrong gap between check-ins.
 const PROSPECTIVE_RE = /\bleaving\b|\buntil tomorrow\b|\bwill rest\b|\bgoing to rest\b/i;
@@ -58,7 +58,7 @@ function classifyProspective(entry) {
 // Pairs consecutive check-ins that bracket a single clean overnight-length
 // rest stint (5-22h apart, not spanning a service reset) and whose later
 // check-in (retrospective) — or, failing that, the earlier check-in
-// (prospective) — records a clear face-up or face-down resting position.
+// (prospective) — records a clear dial-up or dial-down resting position.
 // Returns per-position sample count and mean s/day rate so the dashboard
 // can suggest which way to rest the watch.
 function restPositionInsight(entries, serviceDate) {
@@ -85,20 +85,20 @@ function restPositionInsight(entries, serviceDate) {
 function buildPositionAdvice(insight) {
   const { up, down } = insight;
   if (!up && !down) {
-    return `<div class="pos-note"><strong>Resting position advisor:</strong> no clean overnight face-up/face-down rests logged yet. Pick "Rested face up" or "Rested face down" under "What have you done with it" a few times to build this out.</div>`;
+    return `<div class="pos-note"><strong>Resting position advisor:</strong> no clean overnight dial-up/dial-down rests logged yet. Pick "Rested dial up" or "Rested dial down" under "What have you done with it" a few times to build this out.</div>`;
   }
   if (!up || !down) {
-    const have = up ? "face-up" : "face-down";
-    const missing = up ? "face-down" : "face-up";
+    const have = up ? "dial-up" : "dial-down";
+    const missing = up ? "dial-down" : "dial-up";
     const stat = up || down;
     return `<div class="pos-note"><strong>Resting position advisor:</strong> only ${have} overnight rests are logged so far (n=${stat.n}, avg ${fmtOffset(stat.mean)} s/day). Log a few ${missing} overnight rests too so the two can be compared.</div>`;
   }
   const diff = up.mean - down.mean;
-  const faster = diff >= 0 ? "face-up" : "face-down";
-  const slower = diff >= 0 ? "face-down" : "face-up";
+  const faster = diff >= 0 ? "dial-up" : "dial-down";
+  const slower = diff >= 0 ? "dial-down" : "dial-up";
   const lowConfidence = up.n < 3 || down.n < 3;
   return `<div class="pos-note">
-    <strong>Resting position advisor:</strong> face-up overnight rests run ${fmtOffset(up.mean)} s/day on average (n=${up.n}); face-down rests run ${fmtOffset(down.mean)} s/day (n=${down.n}).
+    <strong>Resting position advisor:</strong> dial-up overnight rests run ${fmtOffset(up.mean)} s/day on average (n=${up.n}); dial-down rests run ${fmtOffset(down.mean)} s/day (n=${down.n}).
     Resting <strong>${faster}</strong> correlates with a faster (more positive) rate and <strong>${slower}</strong> with a slower one.
     To slow the watch down, rest it <strong>${slower}</strong>; to speed it up, rest it <strong>${faster}</strong>.
     ${lowConfidence ? '<br><span class="muted">Small sample so far — treat as an early lead, not a settled conclusion.</span>' : ""}
@@ -119,7 +119,7 @@ const MIN_TOTAL_SAMPLE_FOR_RECOMMENDATION = 8;
 // Projects tonight's offset for each known position from the latest
 // logged reading, then recommends whichever position keeps the watch at
 // or ahead of its reference time (the stated goal: never run slow). When
-// both positions are safe, prefers face-down since it drifts less and
+// both positions are safe, prefers dial-down since it drifts less and
 // avoids needlessly racing the offset further ahead; when only one is
 // safe, that one wins regardless of drift size; when neither is safe,
 // picks the smaller shortfall and flags it clearly.
@@ -141,7 +141,7 @@ function buildTonightRecommendation(rec) {
   const { currentOffset, latest, proj, totalN } = rec;
   if (proj.up === null && proj.down === null) return "";
   if (totalN <= MIN_TOTAL_SAMPLE_FOR_RECOMMENDATION) {
-    return `<div class="pos-note"><strong>Tonight's recommendation:</strong> not active yet — needs more than ${MIN_TOTAL_SAMPLE_FOR_RECOMMENDATION} logged overnight rests to be reliable (currently n=${totalN}). Keep logging "Rested face up/down" entries.</div>`;
+    return `<div class="pos-note"><strong>Tonight's recommendation:</strong> not active yet — needs more than ${MIN_TOTAL_SAMPLE_FOR_RECOMMENDATION} logged overnight rests to be reliable (currently n=${totalN}). Keep logging "Rested dial up/down" entries.</div>`;
   }
 
   const fmtProj = (v) => (v === null ? "n/a" : `${fmtOffset(v)}s`);
@@ -154,10 +154,10 @@ function buildTonightRecommendation(rec) {
     reason = "both positions are projected to keep it at or ahead of reference tonight; picking the one that drifts least.";
   } else if (safe.down && !safe.up) {
     choice = "down";
-    reason = "face-up is projected to go negative (running slow) tonight.";
+    reason = "dial-up is projected to go negative (running slow) tonight.";
   } else if (safe.up && !safe.down) {
     choice = "up";
-    reason = "face-down is projected to go negative (running slow) tonight.";
+    reason = "dial-down is projected to go negative (running slow) tonight.";
   } else {
     // Neither is safe (or one side has no data) — pick the smaller shortfall.
     const candidates = Object.entries(proj).filter(([, v]) => v !== null);
@@ -172,9 +172,9 @@ function buildTonightRecommendation(rec) {
   }
 
   return `<div class="pos-note">
-    <strong>Tonight's recommendation: rest it face-${choice}.</strong>
+    <strong>Tonight's recommendation: rest it dial-${choice}.</strong>
     Last reading (${latest.logged_at.slice(0, 10)}) was ${fmtOffset(currentOffset)}s. Assuming a ~${ASSUMED_REST_HOURS}h rest,
-    face-up projects to ${fmtProj(proj.up)}, face-down projects to ${fmtProj(proj.down)} by morning — ${reason}
+    dial-up projects to ${fmtProj(proj.up)}, dial-down projects to ${fmtProj(proj.down)} by morning — ${reason}
   </div>`;
 }
 
